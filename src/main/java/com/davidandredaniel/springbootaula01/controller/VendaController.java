@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,19 +40,11 @@ public class VendaController {
             description = "Regista uma nova venda com os respectivos produtos e quantidades."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Venda registada com sucesso."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Dados da venda inválidos."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Produto não encontrado."
-            )
+            @ApiResponse(responseCode = "201", description = "Venda registada com sucesso."),
+            @ApiResponse(responseCode = "400", description = "Dados da venda inválidos."),
+            @ApiResponse(responseCode = "404", description = "Produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('venda:criar')")
     @PostMapping
     public ResponseEntity<VendaResponseDTO> criarVenda(
             @Valid @RequestBody VendaRequestDTO dto) {
@@ -70,11 +63,9 @@ public class VendaController {
             description = "Devolve a lista de vendas registadas no sistema."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Lista de vendas devolvida com sucesso."
-            )
+            @ApiResponse(responseCode = "200", description = "Lista de vendas devolvida com sucesso.")
     })
+    @PreAuthorize("hasAuthority('venda:consultar')")
     @GetMapping
     public ResponseEntity<List<VendaResponseDTO>> listarVendas() {
 
@@ -89,22 +80,13 @@ public class VendaController {
             description = "Pesquisa os detalhes de uma venda através do seu identificador único."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Venda encontrada."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Identificador inválido."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Venda não encontrada."
-            )
+            @ApiResponse(responseCode = "200", description = "Venda encontrada."),
+            @ApiResponse(responseCode = "400", description = "Identificador inválido."),
+            @ApiResponse(responseCode = "404", description = "Venda não encontrada.")
     })
+    @PreAuthorize("hasAuthority('venda:consultar')")
     @GetMapping("/{id}")
     public ResponseEntity<VendaResponseDTO> buscarVendaPorId(
-
             @Parameter(
                     description = "Identificador único da venda",
                     example = "1"

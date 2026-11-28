@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,6 +45,7 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "Dados de stock inválidos."),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:ajustar')")
     @PostMapping
     public ResponseEntity<StockResponseDTO> criarStock(
             @Valid @RequestBody StockRequestDTO request) {
@@ -62,9 +64,9 @@ public class StockController {
             @ApiResponse(responseCode = "200", description = "Stock consultado com sucesso."),
             @ApiResponse(responseCode = "404", description = "Stock ou produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:consultar')")
     @GetMapping("/{produtoId}")
     public ResponseEntity<StockResponseDTO> consultarStock(
-
             @Parameter(
                     description = "Identificador do produto",
                     example = "3"
@@ -83,6 +85,7 @@ public class StockController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de stocks devolvida com sucesso.")
     })
+    @PreAuthorize("hasAuthority('stock:consultar')")
     @GetMapping
     public ResponseEntity<List<StockResponseDTO>> listarStock() {
 
@@ -99,9 +102,9 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "Quantidade mínima inválida."),
             @ApiResponse(responseCode = "404", description = "Stock ou produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:ajustar')")
     @PatchMapping("/{produtoId}/quantidade-minima")
     public ResponseEntity<StockResponseDTO> actualizarQuantidadeMinima(
-
             @Parameter(
                     description = "Identificador do produto",
                     example = "3"
@@ -129,9 +132,9 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "Quantidade ou motivo inválido."),
             @ApiResponse(responseCode = "404", description = "Produto ou stock não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:entrada')")
     @PostMapping("/{produtoId}/entradas")
     public ResponseEntity<StockResponseDTO> registrarEntrada(
-
             @Parameter(
                     description = "Identificador do produto",
                     example = "3"
@@ -165,9 +168,9 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "Quantidade inválida ou stock insuficiente."),
             @ApiResponse(responseCode = "404", description = "Produto ou stock não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:saida')")
     @PostMapping("/{produtoId}/saidas")
     public ResponseEntity<StockResponseDTO> registrarSaida(
-
             @Parameter(
                     description = "Identificador do produto",
                     example = "3"
@@ -200,9 +203,9 @@ public class StockController {
             @ApiResponse(responseCode = "200", description = "Histórico de movimentos devolvido com sucesso."),
             @ApiResponse(responseCode = "404", description = "Produto ou stock não encontrado.")
     })
+    @PreAuthorize("hasAuthority('stock:consultar')")
     @GetMapping("/{produtoId}/movimentos")
     public ResponseEntity<List<MovimentoEstoqueResponseDTO>> listarMovimentos(
-
             @Parameter(
                     description = "Identificador do produto",
                     example = "3"

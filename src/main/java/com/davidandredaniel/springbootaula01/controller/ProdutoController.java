@@ -16,6 +16,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -43,6 +44,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Lista de produtos devolvida com sucesso."),
             @ApiResponse(responseCode = "500", description = "Erro interno do servidor.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping
     public ResponseEntity<List<ProdutoResponseDTO>> listar() {
         return ResponseEntity.ok(service.listarTodos());
@@ -57,6 +59,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Produtos encontrados."),
             @ApiResponse(responseCode = "400", description = "Identificador de categoria inválido.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/categoria/{categoriaId}")
     public ResponseEntity<List<ProdutoResponseDTO>> listarPorCategoris(
             @Parameter(description = "Identificador da categoria", example = "1")
@@ -74,6 +77,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Pesquisa realizada com sucesso."),
             @ApiResponse(responseCode = "400", description = "Preço inválido ou parâmetro em falta.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/preco-superior")
     public ResponseEntity<List<ProdutoResponseDTO>> listarPorPrecoMaisAltio(
             @Parameter(description = "Preço de referência para a pesquisa", example = "50000")
@@ -91,6 +95,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Pesquisa realizada com sucesso."),
             @ApiResponse(responseCode = "400", description = "Nome não informado ou inválido.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/pequisar")
     public ResponseEntity<List<ProdutoResponseDTO>> listarPorNome(
             @Parameter(description = "Nome ou parte do nome do produto", example = "Samsung")
@@ -108,6 +113,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Página de produtos devolvida com sucesso."),
             @ApiResponse(responseCode = "400", description = "Parâmetros de paginação ou ordenação inválidos.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/paginados")
     public ResponseEntity<Page<ProdutoResponseDTO>> listarPaginado(
 
@@ -142,6 +148,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Pesquisa JPQL realizada com sucesso."),
             @ApiResponse(responseCode = "400", description = "Preço negativo ou parâmetro inválido.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/jpql/preco-superior")
     public List<ProdutoResponseDTO> listarPorPrecoSuperior(
 
@@ -162,6 +169,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "Pesquisa JPQL realizada com sucesso."),
             @ApiResponse(responseCode = "400", description = "Identificador de categoria inválido.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/jpql/categoria/{categoriaId}")
     public ResponseEntity<List<ProdutoResponseDTO>> buscarCategoriaJPQL(
 
@@ -181,6 +189,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "400", description = "Identificador inválido."),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('produto:consultar')")
     @GetMapping("/{id}")
     public ResponseEntity<ProdutoResponseDTO> buscarPorId(
 
@@ -202,6 +211,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "400", description = "Dados do produto inválidos."),
             @ApiResponse(responseCode = "404", description = "Categoria não encontrada.")
     })
+    @PreAuthorize("hasAuthority('produto:criar')")
     @PostMapping
     public ResponseEntity<ProdutoResponseDTO> criar(
             @Valid @RequestBody ProdutoRequestDTO dto) {
@@ -221,6 +231,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "400", description = "Dados de actualização inválidos."),
             @ApiResponse(responseCode = "404", description = "Produto ou categoria não encontrados.")
     })
+    @PreAuthorize("hasAuthority('produto:actualizar')")
     @PutMapping("/{id}")
     public ResponseEntity<ProdutoResponseDTO> atualizar(
 
@@ -244,6 +255,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "204", description = "Produto eliminado com sucesso."),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('produto:eliminar')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
 
@@ -255,3 +267,4 @@ public class ProdutoController {
         return ResponseEntity.noContent().build();
     }
 }
+

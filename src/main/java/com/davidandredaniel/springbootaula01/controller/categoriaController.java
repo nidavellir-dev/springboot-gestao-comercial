@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,6 +41,7 @@ public class CategoriaController {
             @ApiResponse(responseCode = "200", description = "Lista de categorias devolvida com sucesso."),
             @ApiResponse(responseCode = "500", description = "Erro interno do servidor.")
     })
+    @PreAuthorize("hasAuthority('categoria:consultar')")
     @GetMapping
     public ResponseEntity<List<CategoriaResponseDTO>> listar() {
         return ResponseEntity.ok(service.listarTodos());
@@ -55,9 +57,9 @@ public class CategoriaController {
             @ApiResponse(responseCode = "400", description = "Identificador inválido."),
             @ApiResponse(responseCode = "404", description = "Categoria não encontrada.")
     })
+    @PreAuthorize("hasAuthority('categoria:consultar')")
     @GetMapping("/{id}")
     public ResponseEntity<CategoriaResponseDTO> buscarPorId(
-
             @Parameter(
                     description = "Identificador único da categoria",
                     example = "1"
@@ -78,6 +80,7 @@ public class CategoriaController {
             @ApiResponse(responseCode = "201", description = "Categoria criada com sucesso."),
             @ApiResponse(responseCode = "400", description = "Dados da categoria inválidos.")
     })
+    @PreAuthorize("hasAuthority('categoria:criar')")
     @PostMapping
     public ResponseEntity<CategoriaResponseDTO> criar(
             @Valid @RequestBody CategoriaResponseDTO dto) {
@@ -97,9 +100,9 @@ public class CategoriaController {
             @ApiResponse(responseCode = "400", description = "Dados de actualização inválidos."),
             @ApiResponse(responseCode = "404", description = "Categoria não encontrada.")
     })
+    @PreAuthorize("hasAuthority('categoria:actualizar')")
     @PutMapping("/{id}")
     public ResponseEntity<CategoriaResponseDTO> atualizar(
-
             @Parameter(
                     description = "Identificador da categoria a actualizar",
                     example = "1"
@@ -123,9 +126,9 @@ public class CategoriaController {
             @ApiResponse(responseCode = "204", description = "Categoria eliminada com sucesso."),
             @ApiResponse(responseCode = "404", description = "Categoria não encontrada.")
     })
+    @PreAuthorize("hasAuthority('categoria:eliminar')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
-
             @Parameter(
                     description = "Identificador da categoria a eliminar",
                     example = "1"

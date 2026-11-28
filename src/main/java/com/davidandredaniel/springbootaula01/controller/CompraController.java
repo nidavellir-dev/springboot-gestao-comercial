@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,19 +40,11 @@ public class CompraController {
             description = "Regista uma compra com os respectivos produtos e quantidades."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Compra registada com sucesso."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Dados da compra inválidos."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Produto não encontrado."
-            )
+            @ApiResponse(responseCode = "201", description = "Compra registada com sucesso."),
+            @ApiResponse(responseCode = "400", description = "Dados da compra inválidos."),
+            @ApiResponse(responseCode = "404", description = "Produto não encontrado.")
     })
+    @PreAuthorize("hasAuthority('compra:criar')")
     @PostMapping
     public ResponseEntity<CompraResponseDTO> registarCompra(
             @Valid @RequestBody CompraRequestDTO dto) {
@@ -70,22 +63,13 @@ public class CompraController {
             description = "Pesquisa os detalhes de uma compra através do seu identificador único."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Compra encontrada."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Identificador inválido."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Compra não encontrada."
-            )
+            @ApiResponse(responseCode = "200", description = "Compra encontrada."),
+            @ApiResponse(responseCode = "400", description = "Identificador inválido."),
+            @ApiResponse(responseCode = "404", description = "Compra não encontrada.")
     })
+    @PreAuthorize("hasAuthority('compra:consultar')")
     @GetMapping("/{id}")
     public ResponseEntity<CompraResponseDTO> consultarCompra(
-
             @Parameter(
                     description = "Identificador único da compra",
                     example = "1"
@@ -103,11 +87,9 @@ public class CompraController {
             description = "Devolve a lista de compras registadas no sistema."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Lista de compras devolvida com sucesso."
-            )
+            @ApiResponse(responseCode = "200", description = "Lista de compras devolvida com sucesso.")
     })
+    @PreAuthorize("hasAuthority('compra:consultar')")
     @GetMapping
     public ResponseEntity<List<CompraResponseDTO>> listarCompras() {
 
