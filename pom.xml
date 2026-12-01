@@ -47,6 +47,12 @@
             <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
 
+        <!-- Suporte à autenticação e validação de tokens JWT -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
         <!-- Documentação da API: OpenAPI e Swagger UI -->
         <dependency>
             <groupId>org.springdoc</groupId>
