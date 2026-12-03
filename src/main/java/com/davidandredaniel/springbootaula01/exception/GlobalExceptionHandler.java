@@ -104,6 +104,27 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 3.1. Produto Com preco não definido
+    @ExceptionHandler(ProdutoComPrecoNaoDefinidoException.class)
+    public ResponseEntity<Map<String, Object>> tratarProdutoComPrecoNaoDefinido(
+            ProdutoComPrecoNaoDefinidoException exception) {
+
+        return construirRespostaErro(
+                HttpStatus.NOT_IMPLEMENTED,
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(StockInsuficienteException.class)
+    public ResponseEntity<Map<String, Object>> tratarStockInsuficiente(
+            StockInsuficienteException exception) {
+
+        return construirRespostaErro(
+                HttpStatus.INSUFFICIENT_STORAGE,
+                exception.getMessage()
+        );
+    }
+
     // 4. Categoria não encontrada
     @ExceptionHandler(CategoriaNaoEncontradaException.class)
     public ResponseEntity<Map<String, Object>> tratarCategoriaNaoEncontrada(

@@ -1,8 +1,19 @@
+
 package com.davidandredaniel.springbootaula01.service;
 
-import com.davidandredaniel.springbootaula01.dto.*;
-import com.davidandredaniel.springbootaula01.entity.*;
-import com.davidandredaniel.springbootaula01.repository.*;
+import com.davidandredaniel.springbootaula01.dto.CompraRequestDTO;
+import com.davidandredaniel.springbootaula01.dto.CompraResponseDTO;
+import com.davidandredaniel.springbootaula01.dto.ItemCompraRequestDTO;
+import com.davidandredaniel.springbootaula01.entity.Compra;
+import com.davidandredaniel.springbootaula01.entity.ItemCompra;
+import com.davidandredaniel.springbootaula01.entity.Produto;
+import com.davidandredaniel.springbootaula01.entity.Stock;
+import com.davidandredaniel.springbootaula01.exception.ProdutoNaoEncontradoException;
+import com.davidandredaniel.springbootaula01.mapper.CompraMapper;
+import com.davidandredaniel.springbootaula01.repository.CompraRepository;
+import com.davidandredaniel.springbootaula01.repository.ItemCompraRepository;
+import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
+import com.davidandredaniel.springbootaula01.repository.StockRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -11,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -88,7 +98,7 @@ public class CompraService {
             }
 
             Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
-                    .orElseThrow(() -> new EntityNotFoundException(
+                    .orElseThrow(() -> new ProdutoNaoEncontradoException(
                             "Produto não encontrado: " + itemDTO.getProdutoId()
                     ));
 
@@ -121,7 +131,7 @@ public class CompraService {
 
         compraRepository.save(compra);
 
-        return converterCompra(compra);
+        return CompraMapper.paraResponseDTO(compra);
     }
 
     @Transactional(readOnly = true)
@@ -132,7 +142,7 @@ public class CompraService {
                         "Compra não encontrada: " + id
                 ));
 
-        return converterCompra(compra);
+        return CompraMapper.paraResponseDTO(compra);
     }
 
     @Transactional(readOnly = true)
@@ -140,7 +150,7 @@ public class CompraService {
 
         return compraRepository.findAll()
                 .stream()
-                .map(this::converterCompra)
+                .map(CompraMapper::paraResponseDTO)
                 .toList();
     }
 
@@ -157,29 +167,5 @@ public class CompraService {
 
             stockRepository.save(stock);
         }
-    }
-
-    private CompraResponseDTO converterCompra(Compra compra) {
-
-        List<ItemCompraResponseDTO> itens = new ArrayList<>();
-
-        for (ItemCompra item : compra.getItens()) {
-
-            itens.add(new ItemCompraResponseDTO(
-                    item.getId(),
-                    item.getProduto().getId(),
-                    item.getProduto().getNome(),
-                    item.getQuantidade(),
-                    item.getPrecoUnitario(),
-                    item.getSubtotal()
-            ));
-        }
-
-        return new CompraResponseDTO(
-                compra.getId(),
-                compra.getValorTotal(),
-                compra.getDataCompra(),
-                itens
-        );
     }
 }

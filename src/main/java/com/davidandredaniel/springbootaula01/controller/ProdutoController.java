@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -81,7 +82,7 @@ public class ProdutoController {
     @GetMapping("/preco-superior")
     public ResponseEntity<List<ProdutoResponseDTO>> listarPorPrecoMaisAltio(
             @Parameter(description = "Preço de referência para a pesquisa", example = "50000")
-            @RequestParam Double preco) {
+            @RequestParam BigDecimal preco) {
 
         return ResponseEntity.ok(service.ListarPorPrecoSuperior(preco));
     }
@@ -155,7 +156,7 @@ public class ProdutoController {
             @Parameter(description = "Preço mínimo de referência", example = "50000")
             @RequestParam
             @PositiveOrZero(message = "O preço não pode ser negativo.")
-            Double preco) {
+            BigDecimal preco) {
 
         return service.buscarPorPrecoSuperior(preco);
     }

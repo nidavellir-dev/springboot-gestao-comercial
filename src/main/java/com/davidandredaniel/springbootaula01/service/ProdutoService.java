@@ -1,13 +1,13 @@
 
 package com.davidandredaniel.springbootaula01.service;
 
-import com.davidandredaniel.springbootaula01.dto.CategoriaResponseDTO;
 import com.davidandredaniel.springbootaula01.dto.ProdutoRequestDTO;
 import com.davidandredaniel.springbootaula01.dto.ProdutoResponseDTO;
 import com.davidandredaniel.springbootaula01.entity.Categoria;
 import com.davidandredaniel.springbootaula01.entity.Produto;
 import com.davidandredaniel.springbootaula01.exception.CategoriaNaoEncontradaException;
 import com.davidandredaniel.springbootaula01.exception.ProdutoNaoEncontradoException;
+import com.davidandredaniel.springbootaula01.mapper.ProdutoMapper;
 import com.davidandredaniel.springbootaula01.repository.CategoriaRepository;
 import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
 
@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -50,7 +51,7 @@ public class ProdutoService {
 
         Produto produtoGuardado = repository.save(produto);
 
-        return converterParaDTO(produtoGuardado);
+        return ProdutoMapper.paraResponseDTO(produtoGuardado);
     }
 
     // 2. Listar todos os produtos
@@ -58,19 +59,25 @@ public class ProdutoService {
 
         return repository.findAll()
                 .stream()
-                .map(this::converterParaDTO)
+                .map(ProdutoMapper::paraResponseDTO)
                 .toList();
     }
 
-    // métodoos especiais de listagem de produtos usando Query
-    public List<ProdutoResponseDTO> buscarPorPrecoSuperior(Double preco) {
-        return repository.buscarPorPrecoSuperior(preco).stream()
-                .map(this::converterParaDTO).toList();
+    // Métodos especiais de listagem de produtos usando JPQL
+    public List<ProdutoResponseDTO> buscarPorPrecoSuperior(BigDecimal preco) {
+
+        return repository.buscarPorPrecoSuperior(preco)
+                .stream()
+                .map(ProdutoMapper::paraResponseDTO)
+                .toList();
     }
 
     public List<ProdutoResponseDTO> buscarPorCategoriaJPQL(Long categoriaId) {
-        return repository.buscarPorCategoria(categoriaId).stream()
-                .map(this::converterParaDTO).toList();
+
+        return repository.buscarPorCategoria(categoriaId)
+                .stream()
+                .map(ProdutoMapper::paraResponseDTO)
+                .toList();
     }
 
     // 3. Listar produtos com paginação e ordenação
@@ -119,7 +126,7 @@ public class ProdutoService {
         );
 
         return repository.findAll(pageable)
-                .map(this::converterParaDTO);
+                .map(ProdutoMapper::paraResponseDTO);
     }
 
     // 4. Buscar um produto pelo ID
@@ -130,7 +137,7 @@ public class ProdutoService {
                         "O produto com o ID " + id + " não foi encontrado."
                 ));
 
-        return converterParaDTO(produto);
+        return ProdutoMapper.paraResponseDTO(produto);
     }
 
     // 5. Actualizar um produto
@@ -144,7 +151,7 @@ public class ProdutoService {
                 ));
 
         Categoria categoria = categoriaRepository.findById(dto.getCategoriaId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new CategoriaNaoEncontradaException(
                         "A categoria com o ID " + dto.getCategoriaId()
                                 + " não foi encontrada."
                 ));
@@ -155,7 +162,7 @@ public class ProdutoService {
 
         Produto produtoActualizado = repository.save(produto);
 
-        return converterParaDTO(produtoActualizado);
+        return ProdutoMapper.paraResponseDTO(produtoActualizado);
     }
 
     // 6. Eliminar um produto
@@ -170,49 +177,30 @@ public class ProdutoService {
         repository.deleteById(id);
     }
 
-    // 7. Converter uma entidade Produto num DTO de resposta
-
-    private ProdutoResponseDTO converterParaDTO(Produto produto) {
-
-        CategoriaResponseDTO categoriaDTO = null;
-
-        if (produto.getCategoria() != null) {
-            categoriaDTO = new CategoriaResponseDTO(
-                    produto.getCategoria().getId(),
-                    produto.getCategoria().getNome()
-            );
-        }
-
-        return new ProdutoResponseDTO(
-                produto.getId(),
-                produto.getNome(),
-                produto.getPreco(),
-                categoriaDTO
-        );
-    }
-
-    // 8. Lista produtos por categoria
-
+    // 7. Listar produtos por categoria
     public List<ProdutoResponseDTO> listarCategoris(Long categoriaId) {
+
         return repository.findByCategoria_Id(categoriaId)
                 .stream()
-                .map(this::converterParaDTO)
+                .map(ProdutoMapper::paraResponseDTO)
                 .toList();
     }
 
-    // 9. Pesquisa produto por preço mais alto
-    public List<ProdutoResponseDTO> ListarPorPrecoSuperior(Double preco) {
+    // 8. Pesquisar produtos por preço superior
+    public List<ProdutoResponseDTO> ListarPorPrecoSuperior(BigDecimal preco) {
+
         return repository.findByPrecoGreaterThan(preco)
                 .stream()
-                .map(this::converterParaDTO)
+                .map(ProdutoMapper::paraResponseDTO)
                 .toList();
     }
 
-    // 9. Pesquisa produto por Nome
+    // 9. Pesquisar produtos por nome
     public List<ProdutoResponseDTO> ListarPorNome(String nome) {
+
         return repository.findByNomeContainingIgnoreCase(nome)
                 .stream()
-                .map(this::converterParaDTO)
+                .map(ProdutoMapper::paraResponseDTO)
                 .toList();
     }
 }

@@ -1,11 +1,13 @@
 
 package com.davidandredaniel.springbootaula01.dto;
 
+import java.math.BigDecimal;
+
 public class ProdutoResponseDTO {
 
     private Long id;
     private String nome;
-    private Double preco;
+    private BigDecimal preco;
     private CategoriaResponseDTO categoria;
 
     public ProdutoResponseDTO() {
@@ -14,7 +16,7 @@ public class ProdutoResponseDTO {
     public ProdutoResponseDTO(
             Long id,
             String nome,
-            Double preco,
+            BigDecimal preco,
             CategoriaResponseDTO categoria) {
 
         this.id = id;
@@ -39,11 +41,11 @@ public class ProdutoResponseDTO {
         this.nome = nome;
     }
 
-    public Double getPreco() {
+    public BigDecimal getPreco() {
         return preco;
     }
 
-    public void setPreco(Double preco) {
+    public void setPreco(BigDecimal preco) {
         this.preco = preco;
     }
 

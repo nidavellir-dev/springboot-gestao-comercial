@@ -46,7 +46,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
-
+        <!-- Ferramentas gerais para testes automatizados -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Suporte à autenticação e validação de tokens JWT -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Repository
@@ -14,12 +15,12 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
     List<Produto> findByCategoria_Id(Long categoriaId);
 
-    List<Produto> findByPrecoGreaterThan(Double preco);
+    List<Produto> findByPrecoGreaterThan(BigDecimal preco);
 
     List<Produto> findByNomeContainingIgnoreCase(String nome);
 
     @Query("Select p from Produto p where p.preco>:preco")
-    List<Produto> buscarPorPrecoSuperior(@Param("preco") Double preco);
+    List<Produto> buscarPorPrecoSuperior(@Param("preco") BigDecimal preco);
 
     @Query("SELECT p FROM Produto p WHERE p.categoria.id = :categoriaId")
     List<Produto> buscarPorCategoria(@Param("categoriaId") Long categoriaId);

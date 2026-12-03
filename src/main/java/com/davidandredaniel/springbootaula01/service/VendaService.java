@@ -1,14 +1,21 @@
+
 package com.davidandredaniel.springbootaula01.service;
 
-import com.davidandredaniel.springbootaula01.dto.*;
-import com.davidandredaniel.springbootaula01.entity.*;
+import com.davidandredaniel.springbootaula01.dto.ItemVendaRequestDTO;
+import com.davidandredaniel.springbootaula01.dto.VendaRequestDTO;
+import com.davidandredaniel.springbootaula01.dto.VendaResponseDTO;
+import com.davidandredaniel.springbootaula01.entity.ItemVenda;
+import com.davidandredaniel.springbootaula01.entity.Produto;
+import com.davidandredaniel.springbootaula01.entity.Venda;
+import com.davidandredaniel.springbootaula01.exception.ProdutoComPrecoNaoDefinidoException;
+import com.davidandredaniel.springbootaula01.exception.ProdutoNaoEncontradoException;
 import com.davidandredaniel.springbootaula01.exception.VendaNaoEncontradaException;
-import com.davidandredaniel.springbootaula01.repository.*;
+import com.davidandredaniel.springbootaula01.mapper.VendaMapper;
+import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
+import com.davidandredaniel.springbootaula01.repository.VendaRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -46,19 +53,18 @@ public class VendaService {
 
             Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
                     .orElseThrow(() ->
-                            new ResponseStatusException(
-                                    HttpStatus.NOT_FOUND,
+                            new ProdutoNaoEncontradoException(
                                     "Produto não encontrado: " + itemDTO.getProdutoId()
                             )
                     );
 
             if (produto.getPreco() == null) {
-                throw new VendaNaoEncontradaException(
+                throw new ProdutoComPrecoNaoDefinidoException(
                         "O produto não possui preço definido: " + produto.getId()
                 );
             }
 
-            BigDecimal precoUnitario = BigDecimal.valueOf(produto.getPreco());
+            BigDecimal precoUnitario = produto.getPreco();
 
             BigDecimal subtotal = precoUnitario.multiply(
                     BigDecimal.valueOf(itemDTO.getQuantidade())
@@ -93,9 +99,8 @@ public class VendaService {
         }
 
         // DEVOLVER A VENDA EM DTO
-        return converterParaDTO(vendaSalva);
+        return VendaMapper.paraResponseDTO(vendaSalva);
     }
-
 
     // LISTAR TODAS AS VENDAS
     @Transactional(readOnly = true)
@@ -104,10 +109,9 @@ public class VendaService {
         return vendaRepository
                 .findAllByOrderByDataVendaDesc()
                 .stream()
-                .map(this::converterParaDTO)
+                .map(VendaMapper::paraResponseDTO)
                 .toList();
     }
-
 
     // BUSCAR VENDA POR ID
     @Transactional(readOnly = true)
@@ -115,35 +119,11 @@ public class VendaService {
 
         Venda venda = vendaRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
+                        new VendaNaoEncontradaException(
                                 "Venda não encontrada: " + id
                         )
                 );
 
-        return converterParaDTO(venda);
-    }
-
-
-    // CONVERTER ENTIDADE PARA DTO
-    private VendaResponseDTO converterParaDTO(Venda venda) {
-
-        List<ItemVendaResponseDTO> itensDTO = venda.getItens()
-                .stream()
-                .map(item -> new ItemVendaResponseDTO(
-                        item.getProduto().getId(),
-                        item.getProduto().getNome(),
-                        item.getQuantidade(),
-                        item.getPrecoUnitario(),
-                        item.getSubtotal()
-                ))
-                .toList();
-
-        return new VendaResponseDTO(
-                venda.getId(),
-                venda.getDataVenda(),
-                venda.getValorTotal(),
-                itensDTO
-        );
+        return VendaMapper.paraResponseDTO(venda);
     }
 }

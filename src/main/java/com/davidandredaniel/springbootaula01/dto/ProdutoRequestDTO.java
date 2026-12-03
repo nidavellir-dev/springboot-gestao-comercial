@@ -4,13 +4,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.math.BigDecimal;
+
 public class ProdutoRequestDTO {
     @NotBlank(message = "O nome é obrigatório")
     private String nome;
 
     @NotNull(message = "O preço é obrigatório")
     @Positive(message = "O preço deve ser maior que zero")
-    private Double preco;
+    private BigDecimal preco;
 
     @NotNull(message = "A categoria é obrigatória")
     private Long categoriaId;
@@ -27,11 +29,11 @@ public class ProdutoRequestDTO {
         this.nome = nome;
     }
 
-    public Double getPreco() {
+    public BigDecimal getPreco() {
         return preco;
     }
 
-    public void setPreco(Double preco) {
+    public void setPreco(BigDecimal preco) {
         this.preco = preco;
     }
 

@@ -10,6 +10,9 @@ import com.davidandredaniel.springbootaula01.entity.Produto;
 import com.davidandredaniel.springbootaula01.entity.Stock;
 import com.davidandredaniel.springbootaula01.entity.TipoMovimento;
 
+import com.davidandredaniel.springbootaula01.exception.ProdutoNaoEncontradoException;
+import com.davidandredaniel.springbootaula01.mapper.MovimentoEstoqueMapper;
+import com.davidandredaniel.springbootaula01.mapper.StockMapper;
 import com.davidandredaniel.springbootaula01.repository.MovimentoEstoqueRepository;
 import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
 import com.davidandredaniel.springbootaula01.repository.StockRepository;
@@ -39,13 +42,13 @@ public class StockService {
         this.movimentoEstoqueRepository = movimentoEstoqueRepository;
     }
 
-    // Criar stock para um produto
+    // CRIAR STOCK PARA UM PRODUTO
     @Transactional
     public StockResponseDTO criarStock(StockRequestDTO request) {
 
         Produto produto = produtoRepository.findById(request.getProdutoId())
                 .orElseThrow(() ->
-                        new EntityNotFoundException("Produto não encontrado"));
+                        new ProdutoNaoEncontradoException("Produto não encontrado"));
 
         if (stockRepository.existsByProdutoId(request.getProdutoId())) {
             throw new IllegalArgumentException(
@@ -67,32 +70,33 @@ public class StockService {
 
         Stock stockGuardado = stockRepository.save(stock);
 
-        return converterStock(stockGuardado);
+        return StockMapper.paraResponseDTO(stockGuardado);
     }
 
-    // Consultar stock de um produto
+    // CONSULTAR STOCK DE UM PRODUTO
     @Transactional(readOnly = true)
     public StockResponseDTO consultarStock(Long produtoId) {
 
         Stock stock = buscarStock(produtoId);
 
-        return converterStock(stock);
+        return StockMapper.paraResponseDTO(stock);
     }
 
-    // Listar todos os stocks
+    // LISTAR TODOS OS STOCKS
     @Transactional(readOnly = true)
     public List<StockResponseDTO> listarStock() {
 
         return stockRepository.findAll()
                 .stream()
-                .map(this::converterStock)
+                .map(StockMapper::paraResponseDTO)
                 .toList();
     }
 
-    // Actualizar quantidade mínima
+    // ACTUALIZAR QUANTIDADE MÍNIMA
     @Transactional
     public StockResponseDTO actualizarQuantidadeMinima(
-            Long produtoId, Integer quantidadeMinima) {
+            Long produtoId,
+            Integer quantidadeMinima) {
 
         if (quantidadeMinima == null || quantidadeMinima < 0) {
             throw new IllegalArgumentException(
@@ -105,17 +109,19 @@ public class StockService {
 
         Stock stockActualizado = stockRepository.save(stock);
 
-        return converterStock(stockActualizado);
+        return StockMapper.paraResponseDTO(stockActualizado);
     }
 
-    // Registar entrada de mercadoria
+    // REGISTAR ENTRADA DE MERCADORIA
     @Transactional
     public StockResponseDTO registrarEntrada(
-            Long produtoId, Integer quantidade, String motivo) {
+            Long produtoId,
+            Integer quantidade,
+            String motivo) {
 
         validarMovimento(quantidade, motivo);
 
-        Stock stock = buscarStock(produtoId);
+        Stock stock = buscarStockComBloqueio(produtoId);
 
         stock.setQuantidade_actual(
                 stock.getQuantidade_actual() + quantidade);
@@ -125,17 +131,19 @@ public class StockService {
 
         Stock stockActualizado = stockRepository.save(stock);
 
-        return converterStock(stockActualizado);
+        return StockMapper.paraResponseDTO(stockActualizado);
     }
 
-    // Registar saída de mercadoria
+    // REGISTAR SAÍDA DE MERCADORIA
     @Transactional
     public StockResponseDTO registrarSaida(
-            Long produtoId, Integer quantidade, String motivo) {
+            Long produtoId,
+            Integer quantidade,
+            String motivo) {
 
         validarMovimento(quantidade, motivo);
 
-        Stock stock = buscarStock(produtoId);
+        Stock stock = buscarStockComBloqueio(produtoId);
 
         if (stock.getQuantidade_actual() < quantidade) {
             throw new IllegalArgumentException(
@@ -150,10 +158,10 @@ public class StockService {
 
         Stock stockActualizado = stockRepository.save(stock);
 
-        return converterStock(stockActualizado);
+        return StockMapper.paraResponseDTO(stockActualizado);
     }
 
-    // Consultar histórico de movimentos de um produto
+    // CONSULTAR HISTÓRICO DE MOVIMENTOS DE UM PRODUTO
     @Transactional(readOnly = true)
     public List<MovimentoEstoqueResponseDTO> listarMovimentos(Long produtoId) {
 
@@ -162,11 +170,11 @@ public class StockService {
         return movimentoEstoqueRepository
                 .findByStockIdOrderByDataMovimentoDesc(stock.getId())
                 .stream()
-                .map(this::converterMovimento)
+                .map(MovimentoEstoqueMapper::paraResponseDTO)
                 .toList();
     }
 
-    // Procurar stock pelo ID do produto
+    // PROCURAR STOCK PELO ID DO PRODUTO
     private Stock buscarStock(Long produtoId) {
 
         return stockRepository.findByProdutoId(produtoId)
@@ -175,34 +183,16 @@ public class StockService {
                                 "Stock não encontrado para este produto"));
     }
 
-    // Converter entidade Stock em StockResponseDTO
-    private StockResponseDTO converterStock(Stock stock) {
+    // PROCURAR STOCK E BLOQUEAR O REGISTO PARA ESCRITA
+    private Stock buscarStockComBloqueio(Long produtoId) {
 
-        return new StockResponseDTO(
-                stock.getId(),
-                stock.getProduto().getId(),
-                stock.getProduto().getNome(),
-                stock.getQuantidade_actual(),
-                stock.getQuantidade_minima()
-        );
+        return stockRepository.findByProdutoIdComBloqueio(produtoId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Stock não encontrado para este produto"));
     }
 
-    // Converter entidade MovimentoEstoque em DTO
-    private MovimentoEstoqueResponseDTO converterMovimento(
-            MovimentoEstoque movimento) {
-
-        return new MovimentoEstoqueResponseDTO(
-                movimento.getId(),
-                movimento.getStock().getProduto().getId(),
-                movimento.getStock().getProduto().getNome(),
-                movimento.getTipo(),
-                movimento.getQuantidade(),
-                movimento.getMotivo(),
-                movimento.getDataMovimento()
-        );
-    }
-
-    // Registar movimento no histórico
+    // REGISTAR MOVIMENTO NO HISTÓRICO
     private void registrarMovimento(
             Stock stock,
             TipoMovimento tipo,
@@ -220,7 +210,7 @@ public class StockService {
         movimentoEstoqueRepository.save(movimento);
     }
 
-    // Validar dados do movimento
+    // VALIDAR DADOS DO MOVIMENTO
     private void validarMovimento(Integer quantidade, String motivo) {
 
         if (quantidade == null || quantidade <= 0) {
