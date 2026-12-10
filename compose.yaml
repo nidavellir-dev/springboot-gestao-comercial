@@ -1,0 +1,69 @@
+services:
+
+  # Serviço responsável pela API Spring Boot
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/${DB_NAME:-springboot_aula01}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_FLYWAY_ENABLED: "true"
+
+      JWT_SECRET: ${JWT_SECRET}
+      APP_BOOTSTRAP_SECRET: ${APP_BOOTSTRAP_SECRET}
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - app-network
+
+
+  # Serviço responsável pela base de dados
+  mysql:
+    image: mysql:8.0.44
+
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-springboot_aula01}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    restart: unless-stopped
+
+    networks:
+      - app-network
+
+
+# Rede privada para comunicação entre os serviços
+networks:
+  app-network:
+    driver: bridge
+
+
+# Armazenamento persistente da base de dados
+volumes:
+  mysql_data:
