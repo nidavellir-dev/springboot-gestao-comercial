@@ -14,7 +14,6 @@ import com.davidandredaniel.springbootaula01.repository.CompraRepository;
 import com.davidandredaniel.springbootaula01.repository.ItemCompraRepository;
 import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
 import com.davidandredaniel.springbootaula01.repository.StockRepository;
-
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.stereotype.Service;
@@ -116,7 +115,7 @@ public class CompraService {
 
             itemCompraRepository.save(item);
 
-            compra.getItens().add(item);
+            compra.adicionarItem(item);
 
             valorTotal = valorTotal.add(subtotal);
 

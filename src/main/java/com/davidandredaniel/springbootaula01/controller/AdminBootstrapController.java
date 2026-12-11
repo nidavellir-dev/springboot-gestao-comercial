@@ -2,11 +2,11 @@
 package com.davidandredaniel.springbootaula01.controller;
 
 import com.davidandredaniel.springbootaula01.dto.AdminBootstrapRequestDTO;
-import com.davidandredaniel.springbootaula01.mapper.UsuarioMapper;
 import com.davidandredaniel.springbootaula01.dto.UsuarioResponseDTO;
-import com.davidandredaniel.springbootaula01.entity.Usuario;
 import com.davidandredaniel.springbootaula01.service.AdminBootstrapService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +31,7 @@ public class AdminBootstrapController {
         this.adminBootstrapService = adminBootstrapService;
     }
 
+    // Criar o primeiro administrador.
     @PostMapping("/bootstrap")
     public ResponseEntity<UsuarioResponseDTO> criarPrimeiroAdministrador(
             @Valid @RequestBody AdminBootstrapRequestDTO request,
@@ -40,7 +41,7 @@ public class AdminBootstrapController {
             ) String bootstrapSecretRecebido
     ) {
 
-        // 1. Verificar se o segredo está configurado
+        // 1. Verificar se o segredo está configurado.
         if (bootstrapSecretConfigurado == null
                 || bootstrapSecretConfigurado.isBlank()) {
 
@@ -50,7 +51,7 @@ public class AdminBootstrapController {
             );
         }
 
-        // 2. Verificar o segredo enviado pelo cliente
+        // 2. Verificar o segredo enviado pelo cliente.
         if (bootstrapSecretRecebido == null || !MessageDigest.isEqual(
                 bootstrapSecretConfigurado.getBytes(StandardCharsets.UTF_8),
                 bootstrapSecretRecebido.getBytes(StandardCharsets.UTF_8)
@@ -62,17 +63,13 @@ public class AdminBootstrapController {
             );
         }
 
-        // 3. Criar o primeiro administrador
-        Usuario administrador = adminBootstrapService
-                .criarPrimeiroAdministrador(
+        // 3. Criar o primeiro administrador.
+        UsuarioResponseDTO resposta =
+                adminBootstrapService.criarPrimeiroAdministrador(
                         request.nome(),
                         request.email(),
                         request.password()
                 );
-
-        // 4. Converter para DTO de resposta
-        UsuarioResponseDTO resposta =
-                UsuarioMapper.paraResponseDTO(administrador);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

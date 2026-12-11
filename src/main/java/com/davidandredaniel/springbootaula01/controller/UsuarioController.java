@@ -4,8 +4,6 @@ package com.davidandredaniel.springbootaula01.controller;
 import com.davidandredaniel.springbootaula01.dto.UsuarioActualizarRequestDTO;
 import com.davidandredaniel.springbootaula01.dto.UsuarioCriarRequestDTO;
 import com.davidandredaniel.springbootaula01.dto.UsuarioResponseDTO;
-import com.davidandredaniel.springbootaula01.entity.Usuario;
-import com.davidandredaniel.springbootaula01.mapper.UsuarioMapper;
 import com.davidandredaniel.springbootaula01.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -33,14 +31,14 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDTO> criar(
             @Valid @RequestBody UsuarioCriarRequestDTO dto) {
 
-        Usuario usuario = usuarioService.criar(
+        UsuarioResponseDTO resposta = usuarioService.criarDTO(
                 dto.nome(),
                 dto.email(),
                 dto.password()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(UsuarioMapper.paraResponseDTO(usuario));
+                .body(resposta);
     }
 
     // 2. Listar utilizadores
@@ -48,12 +46,9 @@ public class UsuarioController {
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listarTodos() {
 
-        List<UsuarioResponseDTO> usuarios = usuarioService.listarTodos()
-                .stream()
-                .map(UsuarioMapper::paraResponseDTO)
-                .toList();
-
-        return ResponseEntity.ok(usuarios);
+        return ResponseEntity.ok(
+                usuarioService.listarTodosDTO()
+        );
     }
 
     // 3. Consultar utilizador pelo ID
@@ -62,10 +57,8 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDTO> buscarPorId(
             @PathVariable Long id) {
 
-        Usuario usuario = usuarioService.buscarPorId(id);
-
         return ResponseEntity.ok(
-                UsuarioMapper.paraResponseDTO(usuario)
+                usuarioService.buscarPorIdDTO(id)
         );
     }
 
@@ -76,39 +69,47 @@ public class UsuarioController {
             @PathVariable Long id,
             @Valid @RequestBody UsuarioActualizarRequestDTO dto) {
 
-        Usuario usuario = usuarioService.actualizar(
-                id,
-                dto.nome(),
-                dto.email()
-        );
-
         return ResponseEntity.ok(
-                UsuarioMapper.paraResponseDTO(usuario)
+                usuarioService.actualizarDTO(
+                        id,
+                        dto.nome(),
+                        dto.email()
+                )
         );
     }
 
     // 5. Atribuir role ao utilizador
-    @PreAuthorize("hasAuthority('usuario:actualizar')")
+    @PreAuthorize("hasAuthority('usuario:gerir_roles')")
     @PutMapping("/{usuarioId}/roles/{roleId}")
-    public UsuarioResponseDTO adicionarRole(
+    public ResponseEntity<UsuarioResponseDTO> adicionarRole(
             @PathVariable Long usuarioId,
             @PathVariable Long roleId) {
 
-        Usuario usuario = usuarioService.adicionarRole(usuarioId, roleId);
-
-        return UsuarioMapper.paraResponseDTO(usuario);
+        return ResponseEntity.ok(
+                usuarioService.adicionarRoleDTO(usuarioId, roleId)
+        );
     }
 
-    // 6. Desactivar utilizador
+    // 6. Remover role do utilizador
+    @PreAuthorize("hasAuthority('usuario:gerir_roles')")
+    @DeleteMapping("/{usuarioId}/roles/{roleId}")
+    public ResponseEntity<UsuarioResponseDTO> removerRole(
+            @PathVariable Long usuarioId,
+            @PathVariable Long roleId) {
+
+        return ResponseEntity.ok(
+                usuarioService.removerRoleDTO(usuarioId, roleId)
+        );
+    }
+
+    // 7. Desactivar utilizador
     @PreAuthorize("hasAuthority('usuario:desactivar')")
     @PatchMapping("/{id}/desactivar")
     public ResponseEntity<UsuarioResponseDTO> desactivar(
             @PathVariable Long id) {
 
-        Usuario usuario = usuarioService.desactivar(id);
-
         return ResponseEntity.ok(
-                UsuarioMapper.paraResponseDTO(usuario)
+                usuarioService.desactivarDTO(id)
         );
     }
 }

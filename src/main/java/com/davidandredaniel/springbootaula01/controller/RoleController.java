@@ -1,8 +1,7 @@
 
 package com.davidandredaniel.springbootaula01.controller;
 
-import com.davidandredaniel.springbootaula01.entity.Permission;
-import com.davidandredaniel.springbootaula01.entity.Role;
+import com.davidandredaniel.springbootaula01.mapper.RoleMapper.RoleResponseDTO;
 import com.davidandredaniel.springbootaula01.service.RoleService;
 
 import jakarta.validation.Valid;
@@ -13,8 +12,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/roles")
@@ -34,126 +31,89 @@ public class RoleController {
     ) {
     }
 
-    // DTO de resposta
-    public record RoleResponseDTO(
-            Long id,
-            String nome,
-            String descricao,
-            boolean activo,
-            Set<String> permissoes
-    ) {
-    }
-
-    // Converter entidade para DTO
-    private RoleResponseDTO converterParaDTO(Role role) {
-
-        Set<String> permissoes = role.getPermissions()
-                .stream()
-                .map(Permission::getCodigo)
-                .collect(Collectors.toSet());
-
-        return new RoleResponseDTO(
-                role.getId(),
-                role.getNome(),
-                role.getDescricao(),
-                role.getActivo(),
-                permissoes
-        );
-    }
-
-    // 1. Criar role
+    // Criar role
     @PreAuthorize("hasAuthority('role:criar')")
     @PostMapping
     public ResponseEntity<RoleResponseDTO> criar(
             @Valid @RequestBody RoleRequestDTO dto) {
 
-        Role role = roleService.criar(
+        RoleResponseDTO resposta = roleService.criar(
                 dto.nome(),
                 dto.descricao()
         );
 
-        return ResponseEntity.status(201)
-                .body(converterParaDTO(role));
+        return ResponseEntity.status(201).body(resposta);
     }
 
-    // 2. Listar todas as roles
+    // Listar todas as roles
     @PreAuthorize("hasAuthority('role:consultar')")
     @GetMapping
     public ResponseEntity<List<RoleResponseDTO>> listarTodos() {
 
-        List<RoleResponseDTO> roles = roleService.listarTodos()
-                .stream()
-                .map(this::converterParaDTO)
-                .toList();
-
-        return ResponseEntity.ok(roles);
+        return ResponseEntity.ok(roleService.listarTodos());
     }
 
-    // 3. Consultar role pelo ID
+    // Consultar role pelo ID
     @PreAuthorize("hasAuthority('role:consultar')")
     @GetMapping("/{id}")
     public ResponseEntity<RoleResponseDTO> buscarPorId(
             @PathVariable Long id) {
 
-        Role role = roleService.buscarPorId(id);
-
-        return ResponseEntity.ok(converterParaDTO(role));
+        return ResponseEntity.ok(roleService.buscarPorId(id));
     }
 
-    // 4. Actualizar role
+    // Actualizar dados da role
     @PreAuthorize("hasAuthority('role:actualizar')")
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponseDTO> actualizar(
             @PathVariable Long id,
             @Valid @RequestBody RoleRequestDTO dto) {
 
-        Role role = roleService.actualizar(
+        RoleResponseDTO resposta = roleService.actualizar(
                 id,
                 dto.nome(),
                 dto.descricao()
         );
 
-        return ResponseEntity.ok(converterParaDTO(role));
+        return ResponseEntity.ok(resposta);
     }
 
-    // 5. Adicionar permissão à role
-    @PreAuthorize("hasAuthority('role:actualizar')")
+    // Adicionar permissão à role
+    @PreAuthorize("hasAuthority('role:gerir_permissoes')")
     @PutMapping("/{id}/permissoes/{codigoPermissao}")
     public ResponseEntity<RoleResponseDTO> adicionarPermissao(
             @PathVariable Long id,
             @PathVariable String codigoPermissao) {
 
-        Role role = roleService.adicionarPermissao(
+        RoleResponseDTO resposta = roleService.adicionarPermissao(
                 id,
                 codigoPermissao
         );
 
-        return ResponseEntity.ok(converterParaDTO(role));
+        return ResponseEntity.ok(resposta);
     }
 
-    // 6. Remover permissão da role
-    @PreAuthorize("hasAuthority('role:actualizar')")
+    // Remover permissão da role
+    @PreAuthorize("hasAuthority('role:gerir_permissoes')")
     @DeleteMapping("/{id}/permissoes/{codigoPermissao}")
     public ResponseEntity<RoleResponseDTO> removerPermissao(
             @PathVariable Long id,
             @PathVariable String codigoPermissao) {
 
-        Role role = roleService.removerPermissao(
+        RoleResponseDTO resposta = roleService.removerPermissao(
                 id,
                 codigoPermissao
         );
 
-        return ResponseEntity.ok(converterParaDTO(role));
+        return ResponseEntity.ok(resposta);
     }
 
-    // 7. Desactivar role
+    // Desactivar role
     @PreAuthorize("hasAuthority('role:desactivar')")
     @PatchMapping("/{id}/desactivar")
     public ResponseEntity<RoleResponseDTO> desactivar(
             @PathVariable Long id) {
 
-        Role role = roleService.desactivar(id);
-
-        return ResponseEntity.ok(converterParaDTO(role));
+        return ResponseEntity.ok(roleService.desactivar(id));
     }
 }

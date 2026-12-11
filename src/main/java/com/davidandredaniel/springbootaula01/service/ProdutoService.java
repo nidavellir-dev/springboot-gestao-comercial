@@ -11,6 +11,8 @@ import com.davidandredaniel.springbootaula01.mapper.ProdutoMapper;
 import com.davidandredaniel.springbootaula01.repository.CategoriaRepository;
 import com.davidandredaniel.springbootaula01.repository.ProdutoRepository;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@Transactional
 public class ProdutoService {
 
     private final ProdutoRepository repository;
@@ -35,6 +38,7 @@ public class ProdutoService {
     }
 
     // 1. Criar um produto
+    @Transactional
     public ProdutoResponseDTO criar(ProdutoRequestDTO dto) {
 
         Categoria categoria = categoriaRepository.findById(dto.getCategoriaId())
@@ -55,6 +59,7 @@ public class ProdutoService {
     }
 
     // 2. Listar todos os produtos
+    @Transactional(readOnly = true)
     public List<ProdutoResponseDTO> listarTodos() {
 
         return repository.findAll()
@@ -64,6 +69,7 @@ public class ProdutoService {
     }
 
     // Métodos especiais de listagem de produtos usando JPQL
+    @Transactional(readOnly = true)
     public List<ProdutoResponseDTO> buscarPorPrecoSuperior(BigDecimal preco) {
 
         return repository.buscarPorPrecoSuperior(preco)
@@ -72,6 +78,7 @@ public class ProdutoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<ProdutoResponseDTO> buscarPorCategoriaJPQL(Long categoriaId) {
 
         return repository.buscarPorCategoria(categoriaId)
@@ -81,6 +88,7 @@ public class ProdutoService {
     }
 
     // 3. Listar produtos com paginação e ordenação
+    @Transactional(readOnly = true)
     public Page<ProdutoResponseDTO> listarPaginado(
             int pagina,
             int tamanho,
@@ -130,6 +138,7 @@ public class ProdutoService {
     }
 
     // 4. Buscar um produto pelo ID
+    @Transactional(readOnly = true)
     public ProdutoResponseDTO buscaPorId(Long id) {
 
         Produto produto = repository.findById(id)
@@ -141,6 +150,7 @@ public class ProdutoService {
     }
 
     // 5. Actualizar um produto
+    @Transactional
     public ProdutoResponseDTO actualizarProduto(
             Long id,
             ProdutoRequestDTO dto) {
@@ -178,7 +188,8 @@ public class ProdutoService {
     }
 
     // 7. Listar produtos por categoria
-    public List<ProdutoResponseDTO> listarCategoris(Long categoriaId) {
+    @Transactional(readOnly = true)
+    public List<ProdutoResponseDTO> listarCategorias(Long categoriaId) {
 
         return repository.findByCategoria_Id(categoriaId)
                 .stream()
@@ -187,6 +198,7 @@ public class ProdutoService {
     }
 
     // 8. Pesquisar produtos por preço superior
+    @Transactional(readOnly = true)
     public List<ProdutoResponseDTO> ListarPorPrecoSuperior(BigDecimal preco) {
 
         return repository.findByPrecoGreaterThan(preco)
@@ -196,6 +208,7 @@ public class ProdutoService {
     }
 
     // 9. Pesquisar produtos por nome
+    @Transactional(readOnly = true)
     public List<ProdutoResponseDTO> ListarPorNome(String nome) {
 
         return repository.findByNomeContainingIgnoreCase(nome)

@@ -31,6 +31,11 @@ public class Compra {
     public Compra() {
     }
 
+    public void adicionarItem(ItemCompra item) {
+        itens.add(item);
+        item.setCompra(this);
+    }
+
     public Long getId() {
         return id;
     }

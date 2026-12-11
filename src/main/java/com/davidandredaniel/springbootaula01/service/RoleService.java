@@ -3,6 +3,8 @@ package com.davidandredaniel.springbootaula01.service;
 
 import com.davidandredaniel.springbootaula01.entity.Permission;
 import com.davidandredaniel.springbootaula01.entity.Role;
+import com.davidandredaniel.springbootaula01.mapper.RoleMapper;
+import com.davidandredaniel.springbootaula01.mapper.RoleMapper.RoleResponseDTO;
 import com.davidandredaniel.springbootaula01.repository.PermissionRepository;
 import com.davidandredaniel.springbootaula01.repository.RoleRepository;
 
@@ -15,6 +17,14 @@ import java.util.List;
 @Transactional
 public class RoleService {
 
+    private static final String ROLE_ADMIN = "ADMIN";
+
+    private static final String PERMISSAO_GERIR_PERMISSOES =
+            "role:gerir_permissoes";
+
+    private static final String PERMISSAO_GERIR_ROLES_UTILIZADORES =
+            "usuario:gerir_roles";
+
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
 
@@ -26,16 +36,20 @@ public class RoleService {
         this.permissionRepository = permissionRepository;
     }
 
-    // Criar papel
-    public Role criar(String nome, String descricao) {
+    // Criar role
+    public RoleResponseDTO criar(String nome, String descricao) {
 
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException(
-                    "O nome do papel é obrigatório."
-            );
-        }
+        bloquearRoleAdmin();
+
+        validarNome(nome);
 
         nome = nome.trim();
+
+        if (ROLE_ADMIN.equalsIgnoreCase(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome ADMIN está reservado."
+            );
+        }
 
         if (roleRepository.existsByNome(nome)) {
             throw new IllegalArgumentException(
@@ -45,18 +59,24 @@ public class RoleService {
 
         Role role = new Role(nome, descricao);
 
-        return roleRepository.save(role);
+        return RoleMapper.paraResponseDTO(
+                roleRepository.save(role)
+        );
     }
 
-    // Listar todos os papéis
+    // Listar roles
     @Transactional(readOnly = true)
-    public List<Role> listarTodos() {
-        return roleRepository.findAll();
+    public List<RoleResponseDTO> listarTodos() {
+
+        return roleRepository.findAll()
+                .stream()
+                .map(RoleMapper::paraResponseDTO)
+                .toList();
     }
 
-    // Procurar papel pelo ID
+    // Procurar entidade role pelo ID
     @Transactional(readOnly = true)
-    public Role buscarPorId(Long id) {
+    public Role buscarEntidadePorId(Long id) {
 
         return roleRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -64,21 +84,42 @@ public class RoleService {
                 ));
     }
 
-    // Actualizar papel
-    public Role actualizar(
+    // Consultar role pelo ID
+    @Transactional(readOnly = true)
+    public RoleResponseDTO buscarPorId(Long id) {
+
+        Role role = buscarEntidadePorId(id);
+
+        return RoleMapper.paraResponseDTO(role);
+    }
+
+    // Actualizar dados da role
+    public RoleResponseDTO actualizar(
             Long id,
             String nome,
             String descricao) {
 
-        Role role = buscarPorId(id);
+        bloquearRoleAdmin();
 
-        if (nome == null || nome.isBlank()) {
+        Role role = buscarEntidadePorId(id);
+
+        validarNome(nome);
+
+        nome = nome.trim();
+
+        boolean eAdmin = eRoleAdmin(role);
+
+        if (eAdmin && !ROLE_ADMIN.equalsIgnoreCase(nome)) {
             throw new IllegalArgumentException(
-                    "O nome do papel é obrigatório."
+                    "Não é permitido alterar o nome da role ADMIN."
             );
         }
 
-        nome = nome.trim();
+        if (!eAdmin && ROLE_ADMIN.equalsIgnoreCase(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome ADMIN está reservado."
+            );
+        }
 
         boolean nomeEmUso = roleRepository.findByNome(nome)
                 .filter(existente ->
@@ -87,22 +128,28 @@ public class RoleService {
 
         if (nomeEmUso) {
             throw new IllegalArgumentException(
-                    "Já existe outro papel com este nome."
+                    "Já existe um papel com este nome."
             );
         }
 
         role.setNome(nome);
         role.setDescricao(descricao);
 
-        return roleRepository.save(role);
+        Role roleActualizada = roleRepository.save(role);
+
+        return RoleMapper.paraResponseDTO(roleActualizada);
     }
 
-    // Atribuir permissão ao papel
-    public Role adicionarPermissao(
+    // Adicionar permissão à role
+    public RoleResponseDTO adicionarPermissao(
             Long roleId,
             String codigoPermissao) {
 
-        Role role = buscarPorId(roleId);
+        bloquearRoleAdmin();
+
+        Role role = buscarEntidadePorId(roleId);
+
+        validarRoleActiva(role);
 
         Permission permission = permissionRepository
                 .findByCodigo(codigoPermissao)
@@ -110,44 +157,119 @@ public class RoleService {
                         "Permissão não encontrada."
                 ));
 
-        boolean jaAssociada = role.getPermissions()
-                .stream()
-                .anyMatch(p -> p.getId().equals(permission.getId()));
+        boolean jaAssociada = role.getPermissions().stream()
+                .anyMatch(p ->
+                        p.getId().equals(permission.getId()));
 
         if (!jaAssociada) {
             role.adicionarPermission(permission);
         }
 
-        return roleRepository.save(role);
+        Role roleActualizada = roleRepository.save(role);
+
+        return RoleMapper.paraResponseDTO(roleActualizada);
     }
 
-    // Remover permissão do papel
-    public Role removerPermissao(
+    // Remover permissão da role
+    public RoleResponseDTO removerPermissao(
             Long roleId,
             String codigoPermissao) {
 
-        Role role = buscarPorId(roleId);
+        bloquearRoleAdmin();
 
+        Role role = buscarEntidadePorId(roleId);
+        validarRoleActiva(role);
         Permission permission = permissionRepository
                 .findByCodigo(codigoPermissao)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Permissão não encontrada."
                 ));
 
-        role.getPermissions().removeIf(
-                p -> p.getId().equals(permission.getId())
-        );
+        if (eRoleAdmin(role)
+                && ePermissaoEssencial(codigoPermissao)) {
 
-        return roleRepository.save(role);
+            throw new IllegalArgumentException(
+                    "Não é permitido remover esta permissão "
+                            + "da role ADMIN."
+            );
+        }
+
+        role.removerPermission(permission);
+
+        Role roleActualizada = roleRepository.save(role);
+
+        return RoleMapper.paraResponseDTO(roleActualizada);
     }
 
-    // Desactivar papel
-    public Role desactivar(Long id) {
+    // Desactivar role
+    public RoleResponseDTO desactivar(Long id) {
 
-        Role role = buscarPorId(id);
+        bloquearRoleAdmin();
+
+        Role role = buscarEntidadePorId(id);
+
+        if (eRoleAdmin(role)) {
+            throw new IllegalArgumentException(
+                    "Não é permitido desactivar a role ADMIN."
+            );
+        }
+
+        if (!Boolean.TRUE.equals(role.getActivo())) {
+            return RoleMapper.paraResponseDTO(role);
+        }
 
         role.setActivo(false);
 
-        return roleRepository.save(role);
+        Role roleDesactivada = roleRepository.save(role);
+
+        return RoleMapper.paraResponseDTO(roleDesactivada);
+    }
+
+    // Bloqueia a role ADMIN durante operações administrativas.
+    private void bloquearRoleAdmin() {
+
+        roleRepository.findByNomeComBloqueio(ROLE_ADMIN)
+                .orElseThrow(() -> new IllegalStateException(
+                        "A role ADMIN não está configurada no sistema."
+                ));
+    }
+
+    // Verifica se a role é a ADMIN.
+    private boolean eRoleAdmin(Role role) {
+        return ROLE_ADMIN.equalsIgnoreCase(role.getNome());
+    }
+
+    // Identifica permissões necessárias à gestão administrativa.
+    private boolean ePermissaoEssencial(String codigo) {
+
+        return PERMISSAO_GERIR_PERMISSOES.equals(codigo)
+                || PERMISSAO_GERIR_ROLES_UTILIZADORES.equals(codigo);
+    }
+
+    // Impede alterações em roles inactivas.
+    private void validarRoleActiva(Role role) {
+
+        if (!Boolean.TRUE.equals(role.getActivo())) {
+            throw new IllegalArgumentException(
+                    "Não é possível alterar permissões "
+                            + "de uma role inactiva."
+            );
+        }
+    }
+
+    // Valida o nome da role.
+    private void validarNome(String nome) {
+
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException(
+                    "O nome do papel é obrigatório."
+            );
+        }
+
+        if (nome.trim().length() > 100) {
+            throw new IllegalArgumentException(
+                    "O nome do papel não pode ultrapassar 100 caracteres."
+            );
+        }
     }
 }

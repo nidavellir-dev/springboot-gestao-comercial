@@ -310,7 +310,7 @@ class ProdutoServiceTest {
                 .thenReturn(List.of(produto));
 
         List<ProdutoResponseDTO> resultado =
-                produtoService.listarCategoris(1L);
+                produtoService.listarCategorias(1L);
 
         assertEquals(1, resultado.size());
         assertEquals("SSD Kingston 1TB", resultado.get(0).getNome());

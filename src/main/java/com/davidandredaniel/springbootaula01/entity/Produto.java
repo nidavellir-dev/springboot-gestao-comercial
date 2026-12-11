@@ -19,7 +19,7 @@ public class Produto {
     @Positive(message = "O preço do produto deve ser um valor positivo")
     private BigDecimal preco;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 

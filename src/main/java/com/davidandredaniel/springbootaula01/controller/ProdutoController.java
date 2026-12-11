@@ -66,7 +66,7 @@ public class ProdutoController {
             @Parameter(description = "Identificador da categoria", example = "1")
             @PathVariable Long categoriaId) {
 
-        return ResponseEntity.ok(service.listarCategoris(categoriaId));
+        return ResponseEntity.ok(service.listarCategorias(categoriaId));
     }
 
     // 3. Pesquisar produtos por preço superior
@@ -97,7 +97,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "400", description = "Nome não informado ou inválido.")
     })
     @PreAuthorize("hasAuthority('produto:consultar')")
-    @GetMapping("/pequisar")
+    @GetMapping("/pesquisar")
     public ResponseEntity<List<ProdutoResponseDTO>> listarPorNome(
             @Parameter(description = "Nome ou parte do nome do produto", example = "Samsung")
             @RequestParam String nome) {

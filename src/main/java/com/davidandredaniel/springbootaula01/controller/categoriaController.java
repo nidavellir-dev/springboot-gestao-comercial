@@ -1,6 +1,7 @@
 
 package com.davidandredaniel.springbootaula01.controller;
 
+import com.davidandredaniel.springbootaula01.dto.CategoriaRequestDTO;
 import com.davidandredaniel.springbootaula01.dto.CategoriaResponseDTO;
 import com.davidandredaniel.springbootaula01.service.CategoriaService;
 
@@ -83,7 +84,7 @@ public class CategoriaController {
     @PreAuthorize("hasAuthority('categoria:criar')")
     @PostMapping
     public ResponseEntity<CategoriaResponseDTO> criar(
-            @Valid @RequestBody CategoriaResponseDTO dto) {
+            @Valid @RequestBody CategoriaRequestDTO dto) {
 
         CategoriaResponseDTO novaCategoria = service.criar(dto);
 
@@ -109,7 +110,7 @@ public class CategoriaController {
             )
             @PathVariable Long id,
 
-            @Valid @RequestBody CategoriaResponseDTO dto) {
+            @Valid @RequestBody CategoriaRequestDTO dto) {
 
         CategoriaResponseDTO categoriaActualizada =
                 service.atualizarCategoria(id, dto);

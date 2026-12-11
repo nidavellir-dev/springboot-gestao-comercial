@@ -1,6 +1,7 @@
 
 package com.davidandredaniel.springbootaula01.service;
 
+import com.davidandredaniel.springbootaula01.dto.CategoriaRequestDTO;
 import com.davidandredaniel.springbootaula01.dto.CategoriaResponseDTO;
 import com.davidandredaniel.springbootaula01.entity.Categoria;
 import com.davidandredaniel.springbootaula01.exception.CategoriaNaoEncontradaException;
@@ -8,10 +9,12 @@ import com.davidandredaniel.springbootaula01.mapper.CategoriaMapper;
 import com.davidandredaniel.springbootaula01.repository.CategoriaRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
@@ -20,8 +23,8 @@ public class CategoriaService {
         this.categoriaRepository = categoriaRepository;
     }
 
-    // CRIAR CATEGORIA
-    public CategoriaResponseDTO criar(CategoriaResponseDTO dto) {
+    // Criar categoria
+    public CategoriaResponseDTO criar(CategoriaRequestDTO dto) {
 
         Categoria categoria = new Categoria();
         categoria.setNome(dto.getNome());
@@ -31,7 +34,8 @@ public class CategoriaService {
         return CategoriaMapper.paraResponseDTO(categoriaGuardada);
     }
 
-    // LISTAR TODAS AS CATEGORIAS
+    // Listar todas as categorias
+    @Transactional(readOnly = true)
     public List<CategoriaResponseDTO> listarTodos() {
 
         return categoriaRepository.findAll()
@@ -40,7 +44,8 @@ public class CategoriaService {
                 .toList();
     }
 
-    // BUSCAR CATEGORIA POR ID
+    // Buscar categoria por ID
+    @Transactional(readOnly = true)
     public CategoriaResponseDTO buscaPorId(Long id) {
 
         Categoria categoria = categoriaRepository.findById(id)
@@ -51,10 +56,10 @@ public class CategoriaService {
         return CategoriaMapper.paraResponseDTO(categoria);
     }
 
-    // ACTUALIZAR CATEGORIA
+    // Actualizar categoria
     public CategoriaResponseDTO atualizarCategoria(
             Long id,
-            CategoriaResponseDTO dto) {
+            CategoriaRequestDTO dto) {
 
         Categoria categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new CategoriaNaoEncontradaException(
@@ -68,7 +73,7 @@ public class CategoriaService {
         return CategoriaMapper.paraResponseDTO(categoriaActualizada);
     }
 
-    // ELIMINAR CATEGORIA
+    // Eliminar categoria
     public void eliminar(Long id) {
 
         if (!categoriaRepository.existsById(id)) {
